@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Cadastro de Clientes - VALIDAÇÃO COMPLETA</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+            position: relative;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .client-list {
+            margin-top: 20px;
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
+        }
+        .client-item {
+            padding: 15px;
+            border: 1px solid #ddd;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            background: #f9f9f9;
+            position: relative;
+        }
+        .success {
+            color: green;
+            padding: 10px;
+            background: #d4edda;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .error {
+            color: red;
+            padding: 10px;
+            background: #f8d7da;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        small {
+            color: #666;
+            font-size: 0.85em;
+        }
+        .input-error {
+            border: 2px solid #dc3545 !important;
+            background-color: #f8d7da;
+        }
+        .input-success {
+            border: 2px solid #28a745 !important;
+            background-color: #d4edda;
+        }
+        .validation-message {
+            font-size: 0.8em;
+            margin-top: 5px;
+            display: block;
+        }
+        .validation-success {
+            color: #28a745;
+        }
+        .validation-error {
+            color: #dc3545;
+        }
+        .field-status {
+            position: absolute;
+            right: 10px;
+            top: 35px;
+            font-size: 1.2em;
+        }
+        .status-valid {
+            color: #28a745;
+        }
+        .status-invalid {
+            color: #dc3545;
+        }
+        
+        /* ESTILOS ESPECÍFICOS PARA OS BOTÕES DE AÇÃO */
+        .btn-editar {
+            background: #ffc107;
+            color: #000;
+            padding: 8px 15px;
+            font-size: 0.9em;
+            margin-right: 5px;
+        }
+        .btn-editar:hover {
+            background: #e0a800;
+        }
+        .btn-excluir {
+            background: #dc3545;
+            color: white;
+            padding: 8px 15px;
+            font-size: 0.9em;
+        }
+        .btn-excluir:hover {
+            background: #c82333;
+        }
+        
+        /* MODAL DE CONFIRMAÇÃO */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .modal-buttons {
+            margin-top: 20px;
+        }
+        .btn-confirmar {
+            background: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            margin-right: 10px;
+        }
+        .btn-cancelar {
+            background: #6c757d;
+            color: white;
+            padding: 10px 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Sistema de Cadastro de Clientes - VALIDAÇÃO COMPLETA</h1>
+       
+        <div id="message"></div>
+       
+        <form id="clientForm">
+            <!-- CAMPO NOME -->
+            <div class="form-group">
+                <label for="nome">Nome completo *</label>
+                <input type="text" id="nome" name="nome" required 
+                       placeholder="Digite o nome completo">
+                <span class="field-status" id="nome-status"></span>
+                <small class="validation-message" id="nome-message">
+                    Digite o nome completo do cliente (apenas letras e espaços, mínimo 2 caracteres)
+                </small>
+            </div>
+           
+            <!-- CAMPO E-MAIL -->
+            <div class="form-group">
+                <label for="email">E-mail *</label>
+                <input type="email" id="email" name="email" required
+                       placeholder="exemplo@email.com">
+                <span class="field-status" id="email-status"></span>
+                <small class="validation-message" id="email-message">
+                    Digite um e-mail válido (formato: nome@provedor.com)
+                </small>
+            </div>
+           
+            <!-- CAMPO CPF -->
+            <div class="form-group">
+                <label for="cpf">CPF *</label>
+                <input type="text" id="cpf" name="cpf" 
+                       placeholder="000.000.000-00" required>
+                <span class="field-status" id="cpf-status"></span>
+                <small class="validation-message" id="cpf-message">
+                    Digite o CPF com 11 dígitos (formato: 000.000.000-00)
+                </small>
+            </div>
+           
+            <!-- CAMPO TELEFONE -->
+            <div class="form-group">
+                <label for="telefone">Telefone</label>
+                <input type="text" id="telefone" name="telefone" 
+                       placeholder="(00) 00000-0000">
+                <span class="field-status" id="telefone-status"></span>
+                <small class="validation-message" id="telefone-message">
+                    Digite o telefone com 10 ou 11 dígitos (formato: (00) 0000-0000 ou (00) 00000-0000)
+                </small>
+            </div>
+           
+            <!-- CAMPO CIDADE -->
+            <div class="form-group">
+                <label for="cidade">Cidade</label>
+                <input type="text" id="cidade" name="cidade"
+                       placeholder="Digite o nome da cidade">
+                <span class="field-status" id="cidade-status"></span>
+                <small class="validation-message" id="cidade-message">
+                    Digite o nome da cidade (apenas letras e espaços, mínimo 2 caracteres)
+                </small>
+            </div>
+           
+            <!-- CAMPO STATUS -->
+            <div class="form-group">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="ativo">Ativo</option>
+                    <option value="inativo">Inativo</option>
+                </select>
+                <span class="field-status" id="status-status"></span>
+                <small class="validation-message" id="status-message">
+                    Selecione o status do cliente
+                </small>
+            </div>
+           
+            <button type="submit">📞 Cadastrar Cliente</button>
+            <button type="button" onclick="limparFormulario()">Limpar</button>
+        </form>
+       
+        <div class="client-list">
+            <h2>📞 Clientes Cadastrados</h2>
+            <div id="clientesCadastrados"></div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO -->
+    <div id="modalExcluir" class="modal">
+        <div class="modal-content">
+            <h3>🗑️ Confirmar Exclusão</h3>
+            <p id="modalMessage">Tem certeza que deseja excluir este cliente?</p>
+            <div class="modal-buttons">
+                <button id="btnConfirmarExclusao" class="btn-confirmar">Sim, Excluir</button>
+                <button id="btnCancelarExclusao" class="btn-cancelar">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let clientes = [];
+        let nextId = 1;
+        let editandoId = null;
+        let clienteParaExcluir = null;
+
+        // FUNÇÕES DE VALIDAÇÃO INDIVIDUAL
+        function validarNome(nome) {
+            const regex = /^[A-Za-zÀ-ÿ\s]{2,}$/;
+            const isValid = regex.test(nome);
+            atualizarStatusCampo('nome', isValid, 'Nome válido', 'Digite apenas letras (mínimo 2 caracteres)');
+            return isValid;
+        }
+
+        function validarEmail(email) {
+            const regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            const isValid = regex.test(email);
+            atualizarStatusCampo('email', isValid, 'E-mail válido', 'Digite um e-mail válido');
+            return isValid;
+        }
+
+        function validarCPF(cpf) {
+            // Remove caracteres não numéricos
+            cpf = cpf.replace(/\D/g, '');
+            
+            // Verifica se tem 11 dígitos
+            if (cpf.length !== 11) {
+                atualizarStatusCampo('cpf', false, '', 'CPF deve ter 11 dígitos');
+                return false;
+            }
+            
+            // Verifica se não é uma sequência de números iguais
+            if (/^(\d)\1+$/.test(cpf)) {
+                atualizarStatusCampo('cpf', false, '', 'CPF não pode ter todos os números iguais');
+                return false;
+            }
+            
+            // Validação dos dígitos verificadores
+            let soma = 0;
+            let resto;
+            
+            for (let i = 1; i <= 9; i++) {
+                soma += parseInt(cpf.substring(i-1, i)) * (11 - i);
+            }
+            
+            resto = (soma * 10) % 11;
+            if ((resto === 10) || (resto === 11)) resto = 0;
+            if (resto !== parseInt(cpf.substring(9, 10))) {
+                atualizarStatusCampo('cpf', false, '', 'CPF inválido');
+                return false;
+            }
+            
+            soma = 0;
+            for (let i = 1; i <= 10; i++) {
+                soma += parseInt(cpf.substring(i-1, i)) * (12 - i);
+            }
+            
+            resto = (soma * 10) % 11;
+            if ((resto === 10) || (resto === 11)) resto = 0;
+            if (resto !== parseInt(cpf.substring(10, 11))) {
+                atualizarStatusCampo('cpf', false, '', 'CPF inválido');
+                return false;
+            }
+            
+            atualizarStatusCampo('cpf', true, 'CPF válido', '');
+            return true;
+        }
+
+        function validarTelefone(telefone) {
+            if (!telefone) {
+                atualizarStatusCampo('telefone', true, 'Campo opcional', '');
+                return true; // Telefone é opcional
+            }
+            
+            // Remove formatação
+            const numeroLimpo = telefone.replace(/\D/g, '');
+            
+            // Verifica se tem 10 ou 11 dígitos (com DDD)
+            const isValid = numeroLimpo.length === 10 || numeroLimpo.length === 11;
+            atualizarStatusCampo('telefone', isValid, 'Telefone válido', 'Digite 10 ou 11 dígitos');
+            return isValid;
+        }
+
+        function validarCidade(cidade) {
+            if (!cidade) {
+                atualizarStatusCampo('cidade', true, 'Campo opcional', '');
+                return true; // Cidade é opcional
+            }
+            
+            const regex = /^[A-Za-zÀ-ÿ\s]{2,}$/;
+            const isValid = regex.test(cidade);
+            atualizarStatusCampo('cidade', isValid, 'Cidade válida', 'Digite apenas letras (mínimo 2 caracteres)');
+            return isValid;
+        }
+
+        function validarStatus(status) {
+            const isValid = status === 'ativo' || status === 'inativo';
+            atualizarStatusCampo('status', isValid, 'Status válido', 'Selecione um status');
+            return isValid;
+        }
+
+        // FUNÇÃO PARA ATUALIZAR STATUS VISUAL DOS CAMPOS
+        function atualizarStatusCampo(campoId, isValid, mensagemSucesso, mensagemErro) {
+            const campo = document.getElementById(campoId);
+            const status = document.getElementById(campoId + '-status');
+            const message = document.getElementById(campoId + '-message');
+            
+            if (isValid) {
+                campo.classList.remove('input-error');
+                campo.classList.add('input-success');
+                status.innerHTML = '✓';
+                status.className = 'field-status status-valid';
+                message.textContent = mensagemSucesso || 'Campo válido';
+                message.className = 'validation-message validation-success';
+            } else {
+                campo.classList.remove('input-success');
+                campo.classList.add('input-error');
+                status.innerHTML = '✗';
+                status.className = 'field-status status-invalid';
+                message.textContent = mensagemErro || 'Campo inválido';
+                message.className = 'validation-message validation-error';
+            }
+        }
+
+        // FUNÇÕES AUXILIARES
+        function formatarCPF(cpf) {
+            cpf = cpf.replace(/\D/g, '');
+            return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+        }
+
+        function formatarTelefone(telefone) {
+            telefone = telefone.replace(/\D/g, '');
+            if (telefone.length === 10) {
+                return telefone.replace(/(\d{2})(\d{4})(\d{4})/, "($1) $2-$3");
+            } else if (telefone.length === 11) {
+                return telefone.replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3");
+            }
+            return telefone;
+        }
+
+        function verificarClienteExistente(email, cpf, idAtual = null) {
+            return clientes.some(cliente => 
+                (cliente.email === email || cliente.cpf === cpf) && 
+                cliente.id !== idAtual
+            );
+        }
+
+        // MASCARAS DE ENTRADA
+        document.getElementById('cpf').addEventListener('input', function(e) {
+            let valor = e.target.value.replace(/\D/g, '');
+            
+            if (valor.length > 11) {
+                valor = valor.substring(0, 11);
+            }
+            
+            if (valor.length <= 11) {
+                valor = valor.replace(/(\d{3})(\d)/, '$1.$2');
+                valor = valor.replace(/(\d{3})\.(\d{3})(\d)/, '$1.$2.$3');
+                valor = valor.replace(/(\d{3})\.(\d{3})\.(\d{3})(\d)/, '$1.$2.$3-$4');
+                e.target.value = valor.substring(0, 14);
+            }
+            
+            // Validação em tempo real
+            validarCPF(e.target.value);
+        });
+
+        document.getElementById('telefone').addEventListener('input', function(e) {
+            let valor = e.target.value.replace(/\D/g, '');
+            
+            if (valor.length > 11) {
+                valor = valor.substring(0, 11);
+            }
+            
+            if (valor.length <= 11) {
+                if (valor.length <= 10) {
+                    valor = valor.replace(/(\d{2})(\d)/, '($1) $2');
+                    valor = valor.replace(/(\d{4})(\d)/, '$1-$2');
+                } else {
+                    valor = valor.replace(/(\d{2})(\d)/, '($1) $2');
+                    valor = valor.replace(/(\d{5})(\d)/, '$1-$2');
+                }
+                e.target.value = valor.substring(0, 15);
+            }
+            
+            // Validação em tempo real
+            validarTelefone(e.target.value);
+        });
+
+        // VALIDAÇÃO EM TEMPO REAL PARA TODOS OS CAMPOS
+        document.getElementById('nome').addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/[^A-Za-zÀ-ÿ\s]/g, '');
+            validarNome(e.target.value);
+        });
+
+        document.getElementById('email').addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/[^a-zA-Z0-9@._%+-]/g, '');
+            validarEmail(e.target.value);
+        });
+
+        document.getElementById('cidade').addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/[^A-Za-zÀ-ÿ\s]/g, '');
+            validarCidade(e.target.value);
+        });
+
+        document.getElementById('status').addEventListener('change', function(e) {
+            validarStatus(e.target.value);
+        });
+
+        // VALIDAÇÃO AO PERDER O FOCO (PARA CAMPOS OPCIONAIS)
+        document.getElementById('telefone').addEventListener('blur', function(e) {
+            validarTelefone(e.target.value);
+        });
+
+        document.getElementById('cidade').addEventListener('blur', function(e) {
+            validarCidade(e.target.value);
+        });
+
+        // SUBMIT DO FORMULÁRIO
+        document.getElementById('clientForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const nome = document.getElementById('nome').value;
+            const email = document.getElementById('email').value;
+            const cpf = document.getElementById('cpf').value;
+            const telefone = document.getElementById('telefone').value;
+            const cidade = document.getElementById('cidade').value;
+            const status = document.getElementById('status').value;
+
+            // Validar todos os campos individualmente
+            const nomeValido = validarNome(nome);
+            const emailValido = validarEmail(email);
+            const cpfValido = validarCPF(cpf);
+            const telefoneValido = validarTelefone(telefone);
+            const cidadeValida = validarCidade(cidade);
+            const statusValido = validarStatus(status);
+
+            // Verificar se todos os campos são válidos
+            if (!nomeValido || !emailValido || !cpfValido || !telefoneValido || !cidadeValida || !statusValido) {
+                showMessage('❌ Corrija os campos destacados em vermelho antes de cadastrar!', 'error');
+                return;
+            }
+
+            // Verificar duplicatas
+            if (verificarClienteExistente(email, cpf, editandoId)) {
+                showMessage('❌ Cliente já cadastrado com este e-mail ou CPF!', 'error');
+                return;
+            }
+
+            // Criar ou atualizar cliente
+            const cliente = {
+                id: editandoId || nextId++,
+                nome: nome,
+                email: email,
+                cpf: formatarCPF(cpf),
+                telefone: telefone ? formatarTelefone(telefone.replace(/\D/g, '')) : '',
+                cidade: cidade,
+                status: status,
+                dataCadastro: new Date().toLocaleDateString()
+            };
+
+            if (editandoId) {
+                const index = clientes.findIndex(c => c.id === editandoId);
+                if (index !== -1) {
+                    clientes[index] = cliente;
+                }
+                showMessage('✅ Cliente atualizado com sucesso!', 'success');
+                editandoId = null;
+            } else {
+                clientes.push(cliente);
+                showMessage('✅ Cliente cadastrado com sucesso!', 'success');
+            }
+
+            atualizarListaClientes();
+            limparFormulario();
+        });
+
+        // FUNÇÕES DE INTERFACE - BOTÃO EXCLUIR CORRIGIDO
+        function atualizarListaClientes() {
+            const container = document.getElementById('clientesCadastrados');
+            container.innerHTML = "";
+
+            if (clientes.length === 0) {
+                container.innerHTML = '<p>Nenhum cliente cadastrado ainda.</p>';
+                return;
+            }
+
+            clientes.forEach(cliente => {
+                const div = document.createElement('div');
+                div.className = 'client-item';
+                div.innerHTML = `
+                    <strong>${cliente.nome}</strong> 
+                    <span style="color: ${cliente.status === 'ativo' ? '#28a745' : '#dc3545'}; font-weight: bold;">
+                        (${cliente.status})
+                    </span><br>
+                    📧 ${cliente.email} | 📞 ${cliente.telefone || 'Não informado'}<br>
+                    🆔 CPF: ${cliente.cpf} | 🏙️ ${cliente.cidade || 'Não informada'}<br>
+                    <small>Cadastrado em: ${cliente.dataCadastro}</small>
+                    <div style="margin-top: 10px;">
+                        <button class="btn-editar" onclick="editarCliente(${cliente.id})">
+                            ✏️ Editar
+                        </button>
+                        <button class="btn-excluir" onclick="solicitarExclusao(${cliente.id})">
+                            🗑️ Excluir
+                        </button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // FUNÇÃO PARA SOLICITAR EXCLUSÃO (COM MODAL)
+        function solicitarExclusao(id) {
+            const cliente = clientes.find(c => c.id === id);
+            if (cliente) {
+                clienteParaExcluir = id;
+                document.getElementById('modalMessage').textContent = 
+                    `Tem certeza que deseja excluir o cliente "${cliente.nome}"? Esta ação não pode ser desfeita.`;
+                document.getElementById('modalExcluir').style.display = 'block';
+            }
+        }
+
+        // CONFIGURAR EVENTOS DO MODAL
+        document.getElementById('btnConfirmarExclusao').addEventListener('click', function() {
+            if (clienteParaExcluir) {
+                excluirCliente(clienteParaExcluir);
+                document.getElementById('modalExcluir').style.display = 'none';
+                clienteParaExcluir = null;
+            }
+        });
+
+        document.getElementById('btnCancelarExclusao').addEventListener('click', function() {
+            document.getElementById('modalExcluir').style.display = 'none';
+            clienteParaExcluir = null;
+        });
+
+        // FECHAR MODAL CLICANDO FORA
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('modalExcluir');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+                clienteParaExcluir = null;
+            }
+        });
+
+        function excluirCliente(id) {
+            const cliente = clientes.find(c => c.id === id);
+            if (cliente) {
+                clientes = clientes.filter(cliente => cliente.id !== id);
+                showMessage(`✅ Cliente "${cliente.nome}" excluído com sucesso!`, 'success');
+                atualizarListaClientes();
+            }
+        }
+
+        function editarCliente(id) {
+            const cliente = clientes.find(c => c.id === id);
+            if (cliente) {
+                document.getElementById('nome').value = cliente.nome;
+                document.getElementById('email').value = cliente.email;
+                document.getElementById('cpf').value = cliente.cpf;
+                document.getElementById('telefone').value = cliente.telefone || "";
+                document.getElementById('cidade').value = cliente.cidade || "";
+                document.getElementById('status').value = cliente.status;
+                
+                // Validar campos ao editar
+                validarNome(cliente.nome);
+                validarEmail(cliente.email);
+                validarCPF(cliente.cpf);
+                validarTelefone(cliente.telefone);
+                validarCidade(cliente.cidade);
+                validarStatus(cliente.status);
+                
+                editandoId = id;
+                showMessage('⚠️ Modo edição - edite os dados necessários', 'error');
+                
+                // Rolagem suave para o formulário
+                document.getElementById('clientForm').scrollIntoView({ 
+                    behavior: 'smooth' 
+                });
+            }
+        }
+
+        function limparFormulario() {
+            document.getElementById('clientForm').reset();
+            document.getElementById('message').innerHTML = "";
+            
+            // Resetar status de todos os campos
+            const campos = ['nome', 'email', 'cpf', 'telefone', 'cidade', 'status'];
+            campos.forEach(campo => {
+                const elemento = document.getElementById(campo);
+                elemento.classList.remove('input-error', 'input-success');
+                
+                const status = document.getElementById(campo + '-status');
+                status.innerHTML = '';
+                status.className = 'field-status';
+                
+                const message = document.getElementById(campo + '-message');
+                message.className = 'validation-message';
+            });
+            
+            // Restaurar mensagens padrão
+            document.getElementById('nome-message').textContent = 'Digite o nome completo do cliente (apenas letras e espaços, mínimo 2 caracteres)';
+            document.getElementById('email-message').textContent = 'Digite um e-mail válido (formato: nome@provedor.com)';
+            document.getElementById('cpf-message').textContent = 'Digite o CPF com 11 dígitos (formato: 000.000.000-00)';
+            document.getElementById('telefone-message').textContent = 'Digite o telefone com 10 ou 11 dígitos (formato: (00) 0000-0000 ou (00) 00000-0000)';
+            document.getElementById('cidade-message').textContent = 'Digite o nome da cidade (apenas letras e espaços, mínimo 2 caracteres)';
+            document.getElementById('status-message').textContent = 'Selecione o status do cliente';
+            
+            editandoId = null;
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="${type}">${text}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = "";
+            }, 5000);
+        }
+
+        // Inicializar
+        atualizarListaClientes();
+    </script>
+</body>
+</html>
